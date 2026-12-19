@@ -1,0 +1,11 @@
+{"type":"session_meta","payload":{"id":"demo-only"}}
+{"type":"event_msg","payload":{"type":"user_message","message":"Fix duplicate webhook deliveries. Keep the public API stable."}}
+{"type":"response_item","payload":{"type":"function_call","name":"exec_command","call_id":"a","arguments":"{\"cmd\":\"npm test -- webhook\"}"}}
+{"type":"response_item","payload":{"type":"function_call_output","call_id":"a","output":"Process exited with code 1\nOutput:\nExpected 1 delivery, received 2"}}
+{"type":"event_msg","payload":{"type":"agent_message","message":"Moved the idempotency check before dispatch. Added a retry regression test."}}
+{"type":"response_item","payload":{"type":"function_call","name":"exec_command","call_id":"b","arguments":"{\"cmd\":\"npm test -- webhook\"}"}}
+{"type":"response_item","payload":{"type":"function_call_output","call_id":"b","output":"Process exited with code 0\nOutput:\n12 passed"}}
+{"type":"event_msg","payload":{"type":"user_message","message":"Check the integration suite against staging. Contact dev@example.org if blocked."}}
+{"type":"response_item","payload":{"type":"function_call","name":"exec_command","call_id":"c","arguments":"{\"cmd\":\"npm run test:integration\"}"}}
+{"type":"response_item","payload":{"type":"function_call_output","call_id":"c","output":"Process exited with code 1\nOutput:\nMissing staging fixture, TOKEN=demo_not_a_secret"}}
+{"type":"event_msg","payload":{"type":"agent_message","message":"Integration is blocked on a missing fixture. Restore the staging dataset and retry before merging."}}
