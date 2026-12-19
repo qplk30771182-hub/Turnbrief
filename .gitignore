@@ -1,0 +1,14 @@
+node_modules/
+*.jsonl
+!examples/*.jsonl
+*.log
+.env*
+.DS_Store
+handoff*.md
+handoff*.json
+!docs/handoff.md
+turnbrief.context*.json
+turnbrief.md
+masked*.txt
+turnbrief-memory*.txt
+turnbrief-daily*.md
