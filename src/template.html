@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Turnbrief · Local AI handoff</title>
+<style>/* STYLE */</style>
+</head>
+<body class="private">
+<header><nav>
+<strong><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#10594d"/><path d="M8 11h20M18 11v15m-6-6 6 6 6-6" fill="none" stroke="#dbfaac" stroke-width="3" stroke-linejoin="round"/></svg>Turnbrief</strong>
+<span class="local"><i></i><span data-i="local"></span></span>
+<button id="lang"></button></nav></header>
+<main>
+<section class="intro">
+<div><h1 data-i="title"></h1><p data-i="hint"></p></div>
+<div class="actions"><button id="locate" data-i="locate" aria-expanded="false" aria-controls="locations"></button><button id="demo"></button><button id="open" class="primary" data-i="open"></button><input type="file" accept=".jsonl,.ndjson,.txt,.json" id="file" hidden></div>
+</section>
+<aside id="locations" hidden><p data-i="locateHelp"></p>
+<div>Windows · Codex <code>%USERPROFILE%\.codex\sessions</code> · Claude Code <code>%USERPROFILE%\.claude\projects</code></div>
+<div>macOS / Linux · Codex <code>~/.codex/sessions/</code> · Claude Code <code>~/.claude/projects/</code></div>
+</aside>
+<div id="status" role="status"></div>
+<div id="meter" hidden></div>
+<div class="privacy">
+<div class="modes"><button id="libraryMode" data-i="libraryMode"></button><button id="checksMode" data-i="checksMode"></button><button id="handoffMode" data-i="handoffMode"></button><button id="scanMode" data-i="scanMode"></button><button id="excerptMode" data-i="excerptMode"></button></div>
+<span id="explain"></span><button id="wipe" data-i="wipe"></button>
+</div>
+<section id="library" hidden>
+<div class="libTools">
+<button class="primary" id="addDir" data-i="addDir"></button>
+<input id="dirFiles" type="file" webkitdirectory multiple hidden>
+<input id="several" type="file" accept=".jsonl,.ndjson" multiple hidden>
+<button id="addMany" data-i="addMany"></button>
+<button id="sync" data-i="sync"></button>
+<label id="liveLabel" hidden><input id="live" type="checkbox"><span data-i="live"></span></label>
+<button id="libDemo" data-i="libDemo"></button>
+<span id="libStatus" role="status"></span></div>
+<div class="metrics" id="metrics"></div>
+<div class="deskGrid">
+<section class="deskCard">
+<div class="deskFilters"><input type="search" id="query" spellcheck="false" autocomplete="off"><select id="engine" aria-label="AI"></select><select id="project" aria-label="Project"></select></div>
+<div id="sessions"></div><button id="libMore" data-i="more"></button>
+</section>
+<section class="deskCard side">
+<div class="modes"><button id="tabDay" data-i="tabDay"></button><button id="tabMemo" data-i="tabMemo"></button><button id="tabGuard" data-i="tabGuard"></button></div>
+<div id="panelDay">
+<select id="reportDate" aria-label="Day"></select><pre id="dailyPreview" tabindex="0"></pre>
+<button id="saveReport" data-i="saveReport"></button>
+<p data-i="dailyHelp"></p></div>
+<div id="panelMemo" hidden>
+<p data-i="memoHelp"></p>
+<textarea id="memo" rows="8" spellcheck="false" autocomplete="off" maxlength="3100" aria-label="Project notes"></textarea>
+<button id="extract" data-i="extract"></button>
+<button id="saveMemo" data-i="saveMemo"></button><button id="importMemo" data-i="importMemo"></button><input type="file" id="memoFile" accept=".txt" hidden>
+<label><input type="checkbox" id="attachMemo"><span data-i="attachMemo"></span></label>
+</div>
+<div id="panelGuard" hidden><p data-i="guardHelp"></p><pre>node guard.js --demo
+node guard.js --new</pre><p data-i="guardSafety"></p>
+<details><summary data-i="watchHeader"></summary><p data-i="watchHelp"></p><code id="watchCmd"></code></details></div>
+<details><summary data-i="configHeader"></summary>
+<label><span data-i="limitLabel"></span><input id="manualWindow" type="number" min="1" max="10000000" placeholder="—"></label>
+<label><span data-i="threshold"></span><input id="warnAt" type="number" min="1" max="100" value="80"></label><p data-i="usageHelp"></p></details>
+</section></div></section>
+<div class="workspace" id="results">
+<section class="pane">
+<div class="bar"><h2 id="timeline"></h2><span id="source"></span><button id="clear" class="small" data-i="clear"></button></div>
+<div class="checksOnly queue"><strong id="queue"></strong><label><input id="pending" type="checkbox"><span data-i="pending"></span></label></div>
+<div class="filters excerptsOnly">
+<input type="search" id="filter" autocomplete="off" spellcheck="false">
+<select id="view" aria-label="Filter"></select>
+</div>
+<div class="tools excerptsOnly"><span id="selected"></span><button id="smart" data-i="smart"></button><button id="all" data-i="all"></button><button id="none" data-i="none"></button></div>
+<div id="list"></div><button id="more" data-i="more"></button>
+</section>
+<section class="pane output">
+<div class="bar"><h2 data-i="preview"></h2><span id="size"></span><select id="format" aria-label="Output format"><option>Markdown</option><option>JSON</option></select></div>
+<div id="stats"></div>
+<div class="settings excerptsOnly">
+<input id="note" autocomplete="off" maxlength="1000" spellcheck="false">
+<details><summary data-i="options"></summary>
+<label><span data-i="mask"></span><textarea id="terms" autocomplete="off" spellcheck="false"></textarea></label>
+<label><input type="checkbox" id="details"><span data-i="details"></span></label>
+<label><span data-i="limit"></span><select id="limit"><option>300</option><option selected>1200</option><option>5000</option><option>20000</option></select></label>
+</details>
+</div>
+<pre id="preview" tabindex="0"></pre>
+<label class="ack excerptsOnly"><input id="ack" type="checkbox"><span data-i="ack"></span></label>
+<div class="save"><button id="copy" data-i="copy"></button><button class="primary" id="save"></button></div>
+</section>
+</div>
+<div class="workspace" id="studio" hidden>
+<section class="pane">
+<div class="bar"><h2 id="editorTitle"></h2><span id="origin"></span><button class="small" id="restore" data-i="restore"></button></div>
+<div class="scroll">
+<label id="rangeRow"><span data-i="range"></span><select id="range"><option value="0" data-i="full"></option><option value="3" data-i="three"></option><option value="1" data-i="last"></option></select></label>
+<details id="native" hidden><summary data-i="native"></summary>
+<p data-i="nativeTip"></p><code id="resumeCmd"></code></details>
+<div id="fileInfo" role="status"></div>
+<div id="inputs"></div>
+<div id="scanner" hidden>
+<label for="scratch" data-i="scratch"></label>
+<textarea id="scratch" autocomplete="off" spellcheck="false" rows="9"></textarea>
+<button id="pickText" data-i="pickText"></button><input type="file" id="textFile" hidden>
+<button id="erase" data-i="erase"></button>
+<div id="findings"></div></div>
+<label for="custom" data-i="custom"></label>
+<textarea id="custom" autocomplete="off" spellcheck="false" maxlength="1500" rows="2"></textarea>
+</div></section>
+<section class="pane output">
+<div class="bar"><h2 id="outTitle"></h2><span id="length"></span>
+<select id="target" aria-label="AI"><option>Codex</option><option>Claude Code</option><option>Gemini CLI</option><option>ChatGPT</option><option>Other</option></select></div>
+<div class="choices"><span id="safety" role="status"></span>
+<label id="shortLabel"><input type="checkbox" id="short"><span data-i="short"></span></label>
+<label id="snapLabel"><input type="checkbox" id="snap"><span data-i="snap"></span></label></div>
+<pre id="draft" tabindex="0"></pre>
+<p id="how"></p>
+<label class="ack"><input id="reviewed" type="checkbox"><span data-i="reviewed"></span></label>
+<div class="save"><button id="download"></button><button id="transfer" class="primary"></button></div>
+</section>
+</div>
+<footer><span data-i="warning"></span><span>Turnbrief 0.4.0 · MIT</span></footer>
+</main>
+<script>/* SCRIPT */</script>
+</body>
+</html>
